@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="MAMA Care — friendly pregnancy & baby health answers from trusted guides." />
+    <meta name="theme-color" content="#ff9ebb" />
+    <title>MAMA Care — Pregnancy & baby guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="orb orb-c"></div>
+      <div class="sparkles"></div>
+    </div>
+
+    <main class="scene">
+      <article class="chat-panel" id="chatPanel" aria-labelledby="app-title">
+        <header class="panel-header">
+          <div class="mascot" aria-hidden="true">
+            <span class="mascot-face">🤰</span>
+            <span class="mascot-heart">💗</span>
+          </div>
+          <div class="titles">
+            <h1 id="app-title">MAMA Care</h1>
+            <p class="tagline">Warm answers for mums, bumps & little ones</p>
+          </div>
+        </header>
+
+        <div class="messages-wrap">
+          <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </div>
+
+        <div class="prompt-row" id="promptRow" role="group" aria-label="Suggested questions"></div>
+
+        <div class="upload-bar" id="uploadBar">
+          <label class="upload-btn" for="reportFile">
+            <span aria-hidden="true">📄</span> Add my report (PDF)
+          </label>
+          <input
+            type="file"
+            id="reportFile"
+            name="report"
+            accept="application/pdf,.pdf"
+            class="sr-only"
+          />
+          <p class="upload-note" id="uploadNote">Private to you · deleted when you close this chat</p>
+          <ul class="report-list" id="reportList" aria-live="polite"></ul>
+        </div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="questionInput">Your question</label>
+          <textarea
+            id="questionInput"
+            name="question"
+            rows="1"
+            placeholder="Ask about nutrition, visits, baby kicks…"
+            maxlength="2000"
+          ></textarea>
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Send question">
+            <span class="send-label">Ask</span>
+            <span class="send-glow" aria-hidden="true"></span>
+          </button>
+        </form>
+      </article>
+    </main>
+
+    <script src="/js/app.js" type="module"></script>
+  </body>
+</html>

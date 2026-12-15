@@ -1,0 +1,12 @@
+{"id": "danger-signs", "question": "What are danger signs during pregnancy that need urgent care?", "expected_keywords": ["danger", "headache", "bleeding", "vision"], "min_keyword_hits": 1}
+{"id": "iron-anemia", "question": "Iron supplementation and anaemia in pregnancy", "expected_keywords": ["iron", "anaem"], "min_keyword_hits": 1}
+{"id": "hiv-rdt", "question": "HIV rapid diagnostic test steps during pregnancy care", "expected_keywords": ["HIV", "test"], "min_keyword_hits": 1}
+{"id": "gestational-diabetes", "question": "Gestational diabetes screening and management", "expected_keywords": ["diabetes", "glucose"], "min_keyword_hits": 1}
+{"id": "tetanus-vaccine", "question": "Tetanus vaccination in pregnancy", "expected_keywords": ["tetanus", "vaccin"], "min_keyword_hits": 1}
+{"id": "fetal-movement", "question": "When should a pregnant woman notice baby movements and what is reduced fetal movement?", "expected_keywords": ["movement", "baby"], "min_keyword_hits": 1}
+{"id": "prenatal-visits", "question": "How often are antenatal checkups in early pregnancy?", "expected_keywords": ["antenatal", "appointment"], "min_keyword_hits": 1}
+{"id": "breastfeeding-initiation", "question": "Early breastfeeding and skin-to-skin after birth", "expected_keywords": ["breast", "skin"], "min_keyword_hits": 1}
+{"id": "brain-development", "question": "Baby brain development during pregnancy weeks", "expected_keywords": ["brain", "week"], "min_keyword_hits": 1}
+{"id": "hypertension-preeclampsia", "question": "High blood pressure and pre-eclampsia warning signs", "expected_keywords": ["blood pressure", "preeclampsia"], "min_keyword_hits": 1}
+{"id": "folic-acid", "question": "Folic acid before and during pregnancy", "expected_keywords": ["folic"], "min_keyword_hits": 1}
+{"id": "alcohol-pregnancy", "question": "Alcohol use during pregnancy risks", "expected_keywords": ["alcohol"], "min_keyword_hits": 1}

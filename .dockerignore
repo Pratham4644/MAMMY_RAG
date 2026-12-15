@@ -1,0 +1,17 @@
+.env
+.git
+.gitignore
+**/__pycache__
+**/*.py[cod]
+.venv
+venv
+venv311
+*.egg-info
+.mama
+.pytest_cache
+.cursor
+terminals
+Raw_data
+**/*.pdf
+data/eval/reports
+agent-tools

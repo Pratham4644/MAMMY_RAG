@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mama-rag"
+version = "0.1.0"
+description = "Hybrid RAG over maternal-health PDFs"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pymupdf==2.2.*",
+    "pymupdf4llm==2.2.*",
+    "Pillow>=10.0.0",
+    "bm25s>=0.3.17",
+    "PyStemmer>=2.2.0",
+    "sentence-transformers>=3.0.0",
+    "faiss-cpu>=1.8.0",
+    "openai>=1.0.0",
+    "python-dotenv>=1.0.0",
+    "fastapi>=0.115.0",
+    "python-multipart>=0.0.9",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[project.scripts]
+mama = "mama.__main__:entrypoint"
+mama-api = "mama.api_server:entrypoint"
+
+[tool.setuptools.packages.find]
+where = ["src"]

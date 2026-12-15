@@ -1,0 +1,68 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.mama/
+
+# Virtual environments
+.venv/
+venv/
+venv311/
+env/
+
+# IDEs / OS / local tooling
+.idea/
+.vscode/
+.cursor/
+*.swp
+.DS_Store
+Thumbs.db
+agent-tools/
+terminals/
+
+# Source PDFs (large; keep on server / secure storage only)
+Raw_data/
+**/*.pdf
+
+# RAG artifacts — rebuild with `mama build` / ingestion pipelines
+data/chunks/
+data/indexes/
+data/visual_assets/
+data/eval/reports/
+
+# Keep eval question set in git
+!data/eval/
+!data/eval/questions.jsonl
+
+# Model / HF caches
+.cache/
+huggingface/
+**/hf_cache/
+
+# Logs
+*.log
+logs/
+
+# Local PDF inspection / preview artifacts (regenerate from scripts)
+reports/
+
+# Node (if added later)
+node_modules/

@@ -1,0 +1,10 @@
+# Override for a public host (set MAMA_PUBLIC_BASE_URL + MAMA_API_KEY in .env).
+
+services:
+  mama-api:
+    restart: always
+    environment:
+      MAMA_SKIP_WARMUP: "0"
+    # Example: put TLS termination on nginx/traefik in front; API stays on 8000 internally.
+    # ports:
+    #   - "127.0.0.1:8000:8000"
