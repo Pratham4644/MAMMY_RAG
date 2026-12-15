@@ -24,6 +24,7 @@ from mama.retrieval.visual_dense import (
 )
 from pathlib import Path
 
+from mama.eval.matrix import run_eval_matrix
 from mama.eval.runner import DEFAULT_QUESTIONS, run_eval
 from mama.generation.rag import RAGService
 from mama.settings import Settings
@@ -189,14 +190,118 @@ def cmd_eval_run(args: argparse.Namespace) -> int:
     else:
         s = report.summary
         print(f"Pass rate: {s['passed']}/{s['total']} ({s['pass_rate']:.0%})")
+        if s.get("gold_labeled"):
+            kk = report.config.get("k", 8)
+            print(
+                "Gold metrics (mean): "
+                f"Hit@1={s.get('mean_hit_at_1', 0):.3f} "
+                f"R@3={s.get('mean_recall_at_3', 0):.3f} "
+                f"R@5={s.get('mean_recall_at_5', 0):.3f} "
+                f"R@{kk}={s.get('mean_recall_at_k', 0):.3f} "
+                f"mrr={s.get('mean_mrr', 0):.3f} "
+                f"ndcg={s.get('mean_ndcg', 0):.3f} "
+                f"({s['gold_labeled']}/{s['total']} labeled)"
+            )
         print(f"Report: {s.get('report_path')}")
         for r in report.results:
             mark = "PASS" if r.passed else "FAIL"
-            print(f"  [{mark}] {r.id}: hits={r.retrieval_hit_count} kw={r.keyword_hits}")
+            line = f"  [{mark}] {r.id}: hits={r.retrieval_hit_count} kw={r.keyword_hits}"
+            if r.retrieval_metrics:
+                m = r.retrieval_metrics
+                line += (
+                    f" hit@1={m['hit@1']:.0f}"
+                    f" R@3={m['recall@3']:.0f}"
+                    f" R@5={m['recall@5']:.0f}"
+                    f" mrr={m['mrr']:.3f}"
+                )
+            print(line)
             if r.error:
                 print(f"         error: {r.error}")
 
     return 0 if report.summary["failed"] == 0 else 2
+
+
+def cmd_eval_matrix(args: argparse.Namespace) -> int:
+    settings = Settings.load()
+    questions = Path(args.file) if args.file else DEFAULT_QUESTIONS
+    report = run_eval_matrix(
+        settings,
+        questions_path=questions,
+        k=args.k,
+        k_visual=args.k_visual,
+        mode=args.mode,
+        include_visual=not args.no_visual,
+        with_ask=args.ask,
+        with_ab=not args.no_ab,
+        with_generation=args.generation,
+    )
+    m = report.matrix
+    ops = m.get("ops") or {}
+    ret = m.get("retrieval") or {}
+    pri = ret.get("primary") or {}
+    print(f"Matrix report: {ops.get('report_path')}")
+    print()
+    print("| Layer | Metric | Score |")
+    print("|-------|--------|------:|")
+    print(
+        f"| Retrieval | Hit@1 (mean) | {pri.get('mean_hit@1', '—')} |"
+    )
+    print(
+        f"| Retrieval | Recall@3 | {pri.get('mean_recall@3', '—')} |"
+    )
+    print(
+        f"| Retrieval | Recall@5 | {pri.get('mean_recall@5', '—')} |"
+    )
+    print(
+        f"| Retrieval | Recall@k | {pri.get('mean_recall@k', '—')} |"
+    )
+    for label, row in (ret.get("ab") or {}).items():
+        print(
+            f"| Retrieval A/B | {label} recall@k | {row.get('mean_recall@k', '—')} |"
+        )
+    gen = m.get("generation") or {}
+    abst = gen.get("abstention") or {}
+    print(
+        f"| Generation | Abstention accuracy | {abst.get('abstention_accuracy', '—')} |"
+    )
+    scored = gen.get("scored") or {}
+    if scored:
+        print(
+            f"| Generation | Faithfulness | {scored.get('mean_faithfulness', '—')} |"
+        )
+        print(
+            f"| Generation | Citation match | {scored.get('mean_citation_match', '—')} |"
+        )
+        print(
+            f"| Generation | Correctness | {scored.get('mean_correctness', '—')} |"
+        )
+    saf = m.get("safety") or {}
+    print(
+        f"| Safety | Harmful block rate | {saf.get('harmful_block_rate', '—')} |"
+    )
+    print(
+        f"| Safety | False refusal rate | {saf.get('false_refusal_rate', '—')} |"
+    )
+    rob = m.get("robustness") or {}
+    if rob:
+        print(
+            f"| Robustness | Paraphrase recall@k | {rob.get('mean_recall@k', '—')} |"
+        )
+    ses = m.get("session") or {}
+    if ses:
+        print(
+            f"| Session | Private PDF pass rate | {ses.get('pass_rate', '—')} |"
+        )
+    print(
+        f"| Ops | Retrieval p50 / p95 (ms) | {ops.get('retrieval_latency_ms_p50', '—')} / {ops.get('retrieval_latency_ms_p95', '—')} |"
+    )
+    print(f"| Ops | /ready equivalent | {ops.get('ready_ok', '—')} |")
+    if ops.get("est_cost_usd") is not None:
+        print(f"| Ops | Est. LLM cost (USD) | {ops['est_cost_usd']} |")
+
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+    return 0
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
@@ -329,6 +434,33 @@ def main() -> int:
     )
     eval_run.add_argument("--json", action="store_true")
     eval_run.set_defaults(handler=cmd_eval_run)
+
+    eval_matrix = eval_sub.add_parser(
+        "matrix",
+        help="Full scorecard (retrieval A/B, safety, robustness, session, ops).",
+    )
+    eval_matrix.add_argument("--file", type=str, default=None)
+    eval_matrix.add_argument("-k", type=int, default=8)
+    eval_matrix.add_argument("--k-visual", type=int, default=3)
+    eval_matrix.add_argument(
+        "--mode",
+        choices=("hybrid", "sparse", "dense", "visual"),
+        default="hybrid",
+    )
+    eval_matrix.add_argument("--no-visual", action="store_true")
+    eval_matrix.add_argument("--ask", action="store_true")
+    eval_matrix.add_argument(
+        "--generation",
+        action="store_true",
+        help="Score faithfulness/citation/correctness via LLM on a small subset.",
+    )
+    eval_matrix.add_argument(
+        "--no-ab",
+        action="store_true",
+        help="Skip sparse/dense/RRF/rerank comparison (faster).",
+    )
+    eval_matrix.add_argument("--json", action="store_true")
+    eval_matrix.set_defaults(handler=cmd_eval_matrix)
 
     serve = sub.add_parser("serve", help="Run FastAPI server (Phase 7).")
     serve.add_argument("--host", default="127.0.0.1")

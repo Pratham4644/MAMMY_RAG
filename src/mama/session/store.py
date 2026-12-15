@@ -12,7 +12,13 @@ import bm25s
 import Stemmer
 
 from mama.retrieval.types import RetrievalHit
-from mama.session.ingest import ParsedChunk, parse_report_pdf
+from mama.session.ingest import (
+    MIN_CHUNK_CHARS,
+    ParsedChunk,
+    _chunk_id,
+    _split_page_text,
+    parse_report_pdf,
+)
 
 logger = logging.getLogger("mama.session")
 
@@ -171,6 +177,46 @@ class SessionStore:
         logger.info(
             "Session %s: added %s (%s chunks)", session_id[:8], meta.filename, meta.chunk_count
         )
+        return meta
+
+    def add_eval_text_pages(
+        self,
+        session_id: str,
+        filename: str,
+        pages: list[dict[str, Any]],
+    ) -> UploadedDocMeta:
+        """Inject text pages for eval only (no PDF bytes)."""
+        safe_name = filename.replace("\\", "/").split("/")[-1] or "report.pdf"
+        bucket = self._bucket(session_id)
+        parsed: list[ParsedChunk] = []
+        for entry in pages:
+            page_num = int(entry["page"])
+            text = str(entry.get("text") or "").strip()
+            if len(text) < MIN_CHUNK_CHARS and not parsed:
+                text = text or "eval placeholder text for indexing"
+            for seq, piece in enumerate(_split_page_text(text) if text else []):
+                parsed.append(
+                    ParsedChunk(
+                        chunk_id=_chunk_id(session_id, safe_name, page_num, seq, piece),
+                        text=piece,
+                        page_start=page_num,
+                        page_end=page_num,
+                        section_path=["Your report", safe_name],
+                    )
+                )
+        if not parsed:
+            raise ValueError("session eval fixture produced no chunks")
+
+        meta = UploadedDocMeta(
+            filename=safe_name,
+            pages_indexed=len({p.page_start for p in parsed}),
+            chunk_count=len(parsed),
+            uploaded_at=time.time(),
+        )
+        with self._lock:
+            bucket.chunks.extend(parsed)
+            bucket.documents.append(meta)
+            bucket.rebuild_index()
         return meta
 
     def search(

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from mama.eval.metrics import retrieval_metrics_for_hits
 from mama.generation.rag import RAGService
 from mama.retrieval.hybrid import HybridRetriever
 from mama.retrieval.types import RetrievalHit
@@ -71,12 +72,13 @@ class QuestionResult:
     keyword_miss: list[str] = field(default_factory=list)
     pdf_hits: list[str] = field(default_factory=list)
     top_citations: list[str] = field(default_factory=list)
+    retrieval_metrics: dict[str, float] | None = None
     answer_excerpt: str | None = None
     refused: bool | None = None
     error: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "id": self.id,
             "question": self.question,
             "passed": self.passed,
@@ -89,6 +91,9 @@ class QuestionResult:
             "refused": self.refused,
             "error": self.error,
         }
+        if self.retrieval_metrics is not None:
+            out["retrieval_metrics"] = self.retrieval_metrics
+        return out
 
 
 @dataclass
@@ -128,6 +133,7 @@ def _evaluate_one(
     question = str(row["question"])
     keywords = list(row.get("expected_keywords") or [])
     expected_pdfs = list(row.get("expected_pdfs") or [])
+    gold = list(row.get("gold") or [])
     min_kw = int(row.get("min_keyword_hits", 1 if keywords else 0))
 
     try:
@@ -156,6 +162,8 @@ def _evaluate_one(
     pdf_ok = bool(pdf_found) if expected_pdfs else True
     passed = retrieval_ok and kw_ok and pdf_ok
 
+    metrics = retrieval_metrics_for_hits(hits, gold, k=k) if gold else None
+
     result = QuestionResult(
         id=qid,
         question=question,
@@ -165,6 +173,7 @@ def _evaluate_one(
         keyword_miss=kw_miss,
         pdf_hits=pdf_found,
         top_citations=[h.citation() for h in hits[:5]],
+        retrieval_metrics=metrics,
     )
 
     if rag is not None:
@@ -219,13 +228,21 @@ def run_eval(
 
     passed = sum(1 for r in results if r.passed)
     total = len(results)
-    summary = {
+    summary: dict[str, Any] = {
         "total": total,
         "passed": passed,
         "failed": total - passed,
         "pass_rate": round(passed / total, 4) if total else 0.0,
         "with_ask": with_ask,
     }
+    with_gold = [r for r in results if r.retrieval_metrics]
+    if with_gold:
+        n = len(with_gold)
+        summary["gold_labeled"] = n
+        for key in ("hit@1", "recall@3", "recall@5", "recall@k", "mrr", "ndcg"):
+            summary[f"mean_{key.replace('@', '_at_')}"] = round(
+                sum(r.retrieval_metrics[key] for r in with_gold) / n, 4
+            )
 
     config = {
         "questions_path": str(questions_path),

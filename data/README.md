@@ -27,5 +27,9 @@ mama build visual
 | `chunks/` | Text + visual chunk JSONL |
 | `indexes/` | BM25, FAISS dense, visual indexes |
 | `visual_assets/` | Page PNGs + manifest |
-| `eval/questions.jsonl` | **In Git** — smoke-test questions |
+| `eval/questions.jsonl` | **In Git** — primary suite (+ `gold` for recall/Hit/MRR/nDCG) |
+| `eval/safety.jsonl` | Safety block / false-refusal cases |
+| `eval/unanswerable.jsonl` | Abstention / off-corpora questions |
+| `eval/robustness.jsonl` | Paraphrase / typo / Hinglish (`variant_of`) |
+| `eval/session.jsonl` | In-memory private PDF fixtures |
 | `eval/reports/` | Local eval output (gitignored) |
