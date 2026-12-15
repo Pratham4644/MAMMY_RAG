@@ -4,22 +4,6 @@ Production-oriented hybrid retrieval and question answering over pregnancy and m
 
 MAMA searches a collection of 21 documents (about 9,600 text chunks), combines keyword and semantic retrieval, and returns source information so readers can verify the supporting document and page. It is an information project, not a medical device.
 
-- **Repository:** [Pratham4644/MAMA_RAG](https://github.com/Pratham4644/MAMA_RAG)
-- **Chat UI:** full-screen web app at `/` when the API is running
-- **Deployment:** [DEPLOY.md](DEPLOY.md)
-- **Data setup:** [data/README.md](data/README.md)
-- **Demo:** [Sample_video.mp4](Sample_video.mp4) (about 34 seconds)
-
-## Contents
-
-1. [The problem](#the-problem)
-2. [The solution](#the-solution)
-3. [Architecture](#system-architecture)
-4. [Demo](#demo)
-5. [Evaluation results](#evaluation-results)
-6. [Future work](#future-work)
-7. [How to run](#how-to-run)
-8. [Limitations and responsible use](#limitations-and-responsible-use)
 
 ## The problem
 
@@ -280,16 +264,6 @@ MAMA_RAG/
 |-- requirements.txt
 `-- README.md
 ```
-
-## Limitations and responsible use
-
-- Evaluation sets are small, so individual questions can move scores noticeably.
-- Reworded queries rank the correct page lower than clean questions.
-- Retrieval latency is currently high for interactive use.
-- Abstention is weak or unverified until the LLM-backed evaluation is run.
-- Faithfulness, correctness, citation accuracy, and cost have not been measured.
-- PDF quality, OCR errors, tables, and diagrams can affect retrieval.
-- LLM outputs can still be incomplete or incorrect.
 
 > MAMA must not be used as the sole basis for diagnosis, treatment, medication, or emergency decisions. Clinical use would require proper validation and review by qualified healthcare professionals.
 
