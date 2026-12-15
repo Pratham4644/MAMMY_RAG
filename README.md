@@ -36,7 +36,7 @@ The system returns answers alongside source-document information, allowing users
 | Dense Retrieval | FAISS |
 | Embedding Model | BAAI/bge-small-en-v1.5 |
 | Reranking | Optional reranking |
-| LLM Integration | OpenRouter |
+| LLM Integration | Qwen7-14B |
 | Default LLM | qwen/qwen4-35b-a3b |
 | Backend | FastAPI |
 | Interface | Web-based conversational interface |
