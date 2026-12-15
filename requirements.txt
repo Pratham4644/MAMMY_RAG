@@ -10,3 +10,12 @@ python-dotenv>=1.0.0
 fastapi>=0.115.0
 python-multipart>=0.0.9
 uvicorn[standard]>=0.32.0
+
+
+# echo "# MAMMY_RAG" >> README.md
+# git init
+# git add README.md
+# git commit -m "first commit"
+# git branch -M main
+# git remote add origin https://github.com/Pratham4644/MAMMY_RAG.git
+# git push -u origin main

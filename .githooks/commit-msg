@@ -1,0 +1,14 @@
+#!/bin/sh
+# Drop Cursor agent co-author trailers (GitHub counts these as contributors).
+msgfile="$1"
+[ -z "$msgfile" ] || [ ! -f "$msgfile" ] && exit 0
+tmp=$(mktemp 2>/dev/null) || tmp="${msgfile}.tmp.$$"
+while IFS= read -r line; do
+  case "$line" in
+    Co-authored-by:*cursoragent@cursor.com*) continue ;;
+    Co-authored-by:*[Cc]ursor*) continue ;;
+    Made-with:*[Cc]ursor*) continue ;;
+  esac
+  printf '%s\n' "$line"
+done < "$msgfile" > "$tmp" && mv "$tmp" "$msgfile"
+exit 0
