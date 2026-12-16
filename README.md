@@ -63,7 +63,7 @@ The workflow extracts and chunks source PDFs, builds BM25 and dense indexes, ret
 
 ## Demo
 
-[Open or download the MAMA walkthrough video](Sample_video.mp4). If it does not play in your browser, [open the video on GitHub](https://github.com/Pratham4644/MAMA_RAG/blob/main/Sample_video.mp4).
+[Open or download the MAMA walkthrough video](Sample_video.mp4). If it does not play in your browser, [open the video on GitHub](https://github.com/Pratham4644/MAMMY_RAG/blob/main/Sample_video.mp4).
 
 ## Evaluation results
 
@@ -270,4 +270,4 @@ MAMA_RAG/
 ---
 
 **MAMA | Hybrid RAG for Maternal Health**  
-Developed by Prathamesh Bharat Shinde · [GitHub repository](https://github.com/Pratham4644/MAMA_RAG)
+Developed by Prathamesh Bharat Shinde · [GitHub repository](https://github.com/Pratham4644/MAMMY_RAG)

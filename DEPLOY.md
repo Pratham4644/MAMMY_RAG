@@ -3,8 +3,8 @@
 ## Clone from GitHub
 
 ```bash
-git clone https://github.com/Pratham4644/MAMA_RAG.git
-cd MAMA_RAG
+git clone https://github.com/Pratham4644/MAMMY_RAG.git
+cd MAMMY_RAG
 cp .env.example .env   # set OPENROUTER_API_KEY
 ```
 
